@@ -33,6 +33,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           IMAGE_MODEL: chroma
           DAILY_TARGET: "5"
+          EDIT_MODEL: ""
       - name: save state
         run: |
           git config user.name bot
