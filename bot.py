@@ -217,7 +217,7 @@ def main():
     print("script ok:", s.get("caption"))
 
     full = f"{s['image_prompt']}, wearing {GLASSES}" if glasses else s["image_prompt"]
-    jpg = shoot(full, refs, models)
+    jpg = shoot(full, refs, models, bucket)
     if not jpg:
         print("ALL MODELS FAILED"); sys.exit(1)
 
