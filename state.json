@@ -6,6 +6,13 @@
    "scene": "balcony, cigarette, cold out",
    "caption": "balcony break, puff and shiver, weekend's start",
    "prompt": "balcony, leaning against railing, arms crossed, thick jacket, cigarette in lips, glasses on, long hair messy, top bun, sheer curtains in background, night crowd sounds, soft neutral., wearing clear round glasses"
+  },
+  {
+   "ts": "2026-11-28T11:15:27.643411",
+   "bucket": "midday",
+   "scene": "car, parked, coffee in the cupholder",
+   "caption": "waiting in the car for you...",
+   "prompt": "languidly slouched in the driver's seat with a cup of coffee in the cupholder, sunglasses off, head lolling against the headrest, looking out the front windshield, sunlight streaming in, a single gold chain necklace, a folded sweater over the steering wheel, phone in hand for selfie."
   }
  ]
 }
