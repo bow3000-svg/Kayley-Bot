@@ -6,9 +6,11 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 API  = "https://api.venice.ai/api/v1"
-KEY  = os.environ["VENICE_API_KEY"]
-TG   = os.environ["TELEGRAM_BOT_TOKEN"]
-CHAT = os.environ["TELEGRAM_CHAT_ID"]
+KEY  = os.environ["VENICE_API_KEY"].strip()
+TG   = os.environ["TELEGRAM_BOT_TOKEN"].strip()
+if TG.lower().startswith("bot"):
+    TG = TG[3:]
+CHAT = os.environ["TELEGRAM_CHAT_ID"].strip()
 STATE = os.path.join(ROOT, "state.json")
 H    = {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
 
@@ -47,6 +49,11 @@ SCENES = {
     "late": ["in bed, lamp on, one knee up", "climbing in, phone on the pillow",
              "hallway mirror, last check before bed", "windowsill, city dark outside"],
 }
+
+def main():
+    now = datetime.now()
+    verify_bot()
+    if "--diag" in sys.argv:
 
 def pick_models(preferred):
     r = requests.get(f"{API}/models?type=image", headers=H, timeout=60)
@@ -147,6 +154,15 @@ def shoot(prompt, refs, models):
             print(f"fail {model} short={short}: {r.status_code} {msg[:120]}")
     return None
 
+def verify_bot():
+    print("token len:", len(TG), "prefix:", TG[:12])
+    print("chat:", repr(CHAT))
+    r = requests.get(f"https://api.telegram.org/bot{TG}/getMe", timeout=30)
+    print("getMe:", r.status_code, r.text[:200])
+    if r.status_code != 200:
+        print("BAD TOKEN — repaste TELEGRAM_BOT_TOKEN, no spaces, no 'bot' prefix")
+        sys.exit(1)
+        
 def send(caption, jpg):
     r = requests.post(f"https://api.telegram.org/bot{TG}/sendPhoto",
                       data={"chat_id": CHAT, "caption": caption[:1024]},
