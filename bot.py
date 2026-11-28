@@ -50,11 +50,6 @@ SCENES = {
              "hallway mirror, last check before bed", "windowsill, city dark outside"],
 }
 
-def main():
-    now = datetime.now()
-    verify_bot()
-    if "--diag" in sys.argv:
-
 def pick_models(preferred):
     r = requests.get(f"{API}/models?type=image", headers=H, timeout=60)
     data = r.json().get("data", [])
