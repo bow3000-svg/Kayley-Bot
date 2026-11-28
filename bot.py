@@ -22,8 +22,7 @@ PERSONA = open(os.path.join(ROOT, "persona.txt")).read()
 APPEARANCE = (
     "24-year-old woman, platinum blonde hair, heavy tan, green eyes, "
     "soft neutral expression, gold hoop earrings, thin gold chain, stacked bangles, "
-    "athletic build, narrow waist, wide hips, thick thighs, "
-    "full natural bust, D-cup, firm, hanging naturally with real weight"
+    "athletic, narrow waist, wide hips, thick thighs, full natural bust"
 )
 APPEARANCE_SHORT = (
     "24-year-old platinum blonde woman, heavy tan, green eyes, "
@@ -31,10 +30,22 @@ APPEARANCE_SHORT = (
 )
 GLASSES = "clear round glasses"
 
-NEG_FULL = ("studio lighting, airbrushed, plastic skin, extra fingers, duck lips, "
+NEG_FULL = ("studio lighting, airbrushed, plastic skin, beauty filter, extra fingers, "
             "warped hands, text, watermark, bolt-on implants, spherical breasts, "
-            "high-arched fake brows")
-NEG_SHORT = "studio lighting, plastic skin, extra fingers, warped hands, text, watermark"
+            "HDR, hazy bloom, golden glow, wide-angle distortion, over-smoothed")
+
+NEG_SHORT = ("plastic skin, extra fingers, warped hands, text, watermark, "
+             "HDR, hazy bloom, golden glow, wide-angle distortion")
+
+CAMERA = ("iPhone 14 Pro, 26mm lens, f/1.8, ambient light only, 1/60s, "
+          "slight under-exposure, visible pores, fine skin texture, unretouched")
+
+LIGHTS = {
+    "morning": ["hard window light from the left", "dim room, one bare bulb"],
+    "midday": ["flat fluorescent overhead", "harsh noon sun, deep shadows"],
+    "evening": ["warm lamp behind her, room otherwise dark", "single overhead kitchen light"],
+    "late": ["bedside lamp only, most of the room black", "phone screen lighting her face"],
+}
 
 SCENES = {
     "morning": ["waking up, hair messy, sheets tangled", "first coffee, still in a tee",
@@ -120,15 +131,15 @@ def script(scene, bucket, glasses):
     txt = re.sub(r"^```(?:json)?|```$", "", txt.strip(), flags=re.M).strip()
     return json.loads(txt)
 
-def shoot(prompt, refs, models):
+def shoot(prompt, refs, models, bucket):
     for model in models:
         for short in (False, True):
             look = APPEARANCE_SHORT if short else APPEARANCE
-            tail = "shot on phone, candid" if short else (
-                "shot on phone, candid, natural grain, real skin texture, slight motion blur")
+            tail = "no flash" if short else CAMERA
+            light = random.choice(LIGHTS[bucket])
             payload = {
                 "model": model,
-                "prompt": f"{look}, {prompt}, {tail}",
+                "prompt": f"{look}, {prompt}, {light}, {tail}",
                 "negative_prompt": NEG_SHORT if short else NEG_FULL,
                 "aspect_ratio": "3:4", "safe_mode": False,
                 "seed": random.randint(100000, 999999),
