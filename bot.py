@@ -23,8 +23,9 @@ LOOK = ("platinum blonde, heavy tan, athletic, narrow waist, wide hips, "
         "thick thighs, full natural bust")
 GLASSES = "clear round glasses"
 
-EDIT_MODELS = ["seedream-v5-5-edit", "qwen-edit-uncensored", "firered-image-edit",
-               "grok-imagine-image-2-0-edit", "nano-banana-2-1-edit"]
+EDIT_MODELS = ["seedream-v5-5-edit", "qwen-edit-uncensored", "seedream-v4-edit",
+               "firered-image-edit", "flux-3-image-edit", "grok-imagine-image-2-0-edit",
+               "krea-3-edit", "mai-image-2-7-edit", "nano-banana-2-1-edit"]
 
 SCENES = {
     "morning": ["waking up, hair messy, sheets tangled", "first coffee, still in a tee",
@@ -57,24 +58,7 @@ def verify_bot():
         sys.exit(1)
 
 def pick_edit_models(preferred):
-    found = set()
-    for q in ({"type": "edit"}, {"type": "image"}, {}):
-        r = requests.get(f"{API}/models", headers=H, params=q, timeout=60)
-        if r.status_code != 200:
-            print("models", q, "->", r.status_code); continue
-        for m in r.json().get("data", []):
-            mid = m.get("id", "")
-            if mid.endswith("-edit"):
-                found.add(mid)
-    print("edit models found:", len(found))
-    if not found:
-        r = requests.get(f"{API}/models", headers=H, timeout=60)
-        ids = [m.get("id") for m in r.json().get("data", [])]
-        print("sample ids:", ids[:60])
-        print("count:", len(ids))
-        sys.exit(1)
-    want = ([preferred] if preferred else []) + EDIT_MODELS + sorted(found)
-    order = [m for m in dict.fromkeys(want) if m in found]
+    order = list(dict.fromkeys(([preferred] if preferred else []) + EDIT_MODELS))
     print("order:", order)
     return order
 
