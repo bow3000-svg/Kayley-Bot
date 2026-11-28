@@ -148,16 +148,21 @@ def shoot(prompt, refs, models):
     return None
 
 def send(caption, jpg):
-    requests.post(f"https://api.telegram.org/bot{TG}/sendPhoto",
-                  data={"chat_id": CHAT, "caption": caption[:1024]},
-                  files={"photo": ("selfie.jpg", jpg, "image/jpeg")}, timeout=120)
+    r = requests.post(f"https://api.telegram.org/bot{TG}/sendPhoto",
+                      data={"chat_id": CHAT, "caption": caption[:1024]},
+                      files={"photo": ("selfie.jpg", jpg, "image/jpeg")}, timeout=120)
+    print("tg:", r.status_code, r.text[:300])
+    if r.status_code != 200:
+        raise RuntimeError("telegram rejected")
 
 def diag():
     print("chat_id:", repr(CHAT), "len:", len(CHAT))
-    print("token len:", len(TG))
+    print("token len:", len(TG), "prefix:", TG[:10])
+    me = requests.get(f"https://api.telegram.org/bot{TG}/getMe", timeout=30)
+    print("getMe:", me.status_code, me.text[:300])
     r = requests.post(f"https://api.telegram.org/bot{TG}/sendMessage",
                       data={"chat_id": CHAT, "text": "diag"}, timeout=30)
-    print(r.status_code, r.text[:400])
+    print("send:", r.status_code, r.text[:400])
     sys.exit(0 if r.ok else 1)
 
 def main():
