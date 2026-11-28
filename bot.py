@@ -13,8 +13,6 @@ STATE = os.path.join(ROOT, "state.json")
 H    = {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
 
 TEXT_MODEL  = os.environ.get("TEXT_MODEL", "venice-uncensored-1-2")
-IMAGE_MODEL = os.environ.get("IMAGE_MODEL", "chroma")
-FALLBACK    = os.environ.get("FALLBACK_MODEL", "venice-sd35")
 DAILY_TARGET = int(os.environ.get("DAILY_TARGET", 5))
 QUIET = (1, 7)
 PERSONA = open(os.path.join(ROOT, "persona.txt")).read()
@@ -40,6 +38,23 @@ SCENES = {
     "late": ["in bed, lamp on, one knee up", "climbing in, phone on the pillow",
              "hallway mirror, last check before bed", "windowsill, city dark outside"],
 }
+
+def pick_models(preferred):
+    r = requests.get(f"{API}/models?type=image", headers=H, timeout=60)
+    data = r.json().get("data", [])
+    ok = []
+    for m in data:
+        spec = m.get("model_spec") or {}
+        if spec.get("supportsStyleReferences"):
+            ok.append((m["id"], spec.get("maxStyleReferences") or 1))
+    print("eligible models:", ok)
+    if not ok:
+        print("NO model supports style references"); sys.exit(1)
+    ids = [i for i, _ in ok]
+    chosen = preferred if preferred in ids else ids[0]
+    limit = dict(ok).get(chosen, 1)
+    fallback = next((i for i in ids if i != chosen), chosen)
+    return chosen, fallback, limit
 
 def load_state():
     try:
@@ -94,9 +109,9 @@ def script(scene, bucket, glasses):
     txt = re.sub(r"^```(?:json)?|```$", "", txt.strip(), flags=re.M).strip()
     return json.loads(txt)
 
-def shoot(prompt, refs):
+def shoot(prompt, refs, model, fallback):
     payload = {
-        "model": IMAGE_MODEL,
+        "model": model,
         "prompt": f"{APPEARANCE}, {prompt}, shot on phone, candid, natural grain, "
                   f"real skin texture, slight motion blur",
         "negative_prompt": "studio lighting, airbrushed, plastic skin, extra fingers, "
@@ -112,7 +127,7 @@ def shoot(prompt, refs):
         print("422:", err.get("error"), "retryable:", err.get("retryable"))
         if not err.get("retryable", True):
             return None
-        payload["model"] = FALLBACK
+        payload["model"] = fallback
         r = requests.post(f"{API}/image/generate", headers=H, json=payload, timeout=240)
     if r.status_code != 200:
         print("image fail:", r.status_code, r.text[:300]); return None
@@ -124,19 +139,33 @@ def send(caption, jpg):
                   data={"chat_id": CHAT, "caption": caption[:1024]},
                   files={"photo": ("selfie.jpg", jpg, "image/jpeg")}, timeout=120)
 
+def diag():
+    print("chat_id:", repr(CHAT), "len:", len(CHAT))
+    print("token len:", len(TG))
+    r = requests.post(f"https://api.telegram.org/bot{TG}/sendMessage",
+                      data={"chat_id": CHAT, "text": "diag"}, timeout=30)
+    print(r.status_code, r.text[:400])
+    sys.exit(0 if r.ok else 1)
+
 def main():
     now = datetime.now()
+    if "--diag" in sys.argv:
+        diag()
     force = "--once" in sys.argv
     if not force and not should_fire(now):
-        print(now, "skip"); return
+        print(now, "skip — left today:", DAILY_TARGET - fired_today()); sys.exit(0)
+
+    model, fallback, limit = pick_models(os.environ.get("IMAGE_MODEL", ""))
+    print("model:", model, "refs cap:", limit)
 
     refs = []
-    for name in ("face.jpg", "body.jpg", "glasses.jpg", "smile.jpg"):
+    for name in ("face.jpg", "body.jpg", "glasses.jpg", "smile.jpg")[:limit]:
         p = os.path.join(ROOT, "her", name)
         if os.path.exists(p):
             refs.append({"image": ref_b64(p), "strength": 0.62})
     if not refs:
-        print("no references in her/"); return
+        print("no references in her/"); sys.exit(1)
+    print("refs loaded:", len(refs))
 
     bucket = hour_bucket(now.hour)
     scene  = pick_scene(bucket)
@@ -144,17 +173,19 @@ def main():
     try:
         s = script(scene, bucket, glasses)
     except Exception as e:
-        print("script fail:", e); return
+        print("script fail:", e); sys.exit(1)
+    print("script ok:", s.get("caption"))
 
     full = f"{s['image_prompt']}, wearing {GLASSES}" if glasses else s["image_prompt"]
-    jpg = shoot(full, refs)
+    jpg = shoot(full, refs, model, fallback)
     if not jpg:
-        return
+        sys.exit(1)
 
     try:
         send(s["caption"], jpg)
     except Exception as e:
-        print("telegram fail:", e); return
+        print("telegram fail:", e); sys.exit(1)
+    print("telegram ok")
 
     st = load_state()
     st["sent"].append({"ts": now.isoformat(), "bucket": bucket, "scene": scene,
