@@ -34,6 +34,13 @@
    "scene": "gym locker room, post-workout flush",
    "caption": "Just finished up at the gym, got a good workout in. Feels great to sweat it out before the weekend starts. The mirror says it all\u2014ready for a shower and maybe a drink after.",
    "prompt": "Post-workout in the gym locker room, flush-faced. Wearing sports bra and fitted leggings, top slightly damp. Phone held at arm's length, full-body in mirror, bright fluorescent lights, pink towel draped over shoulder, gym bag on bench."
+  },
+  {
+   "ts": "2026-11-28T13:09:05.231859",
+   "bucket": "midday",
+   "scene": "grocery aisle, too warm",
+   "caption": "grocery run at noon, struggling with the heat.",
+   "prompt": "standing in a grocery aisle, holding a cart, wearing sunglasses, oversized black rectangle, hair in a messy updo, off-the-shoulder top, high-waisted jean shorts, wedges, squinting, illuminating streetlight overhead, warm sunlight, flushed., wearing clear round glasses"
   }
  ]
 }
