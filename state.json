@@ -48,6 +48,13 @@
    "scene": "dressing room, three hangers, undecided",
    "caption": "trying to decide what to wear tonight.",
    "prompt": "Three hangers in the dressing room with outfits, glasses on., wearing clear round glasses"
+  },
+  {
+   "ts": "2026-11-28T13:14:45.081891",
+   "bucket": "midday",
+   "scene": "gym locker room, post-workout flush",
+   "caption": "sweaty but I look good doing it.",
+   "prompt": "towel wrapped around waist, hair in high ponytail, leaning against locker, arms crossed, bare feet, natural lighting from windows, gym bag on the bench, water bottle in the mirror, no glasses."
   }
  ]
 }
