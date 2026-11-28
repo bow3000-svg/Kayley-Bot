@@ -57,13 +57,25 @@ def verify_bot():
         sys.exit(1)
 
 def pick_edit_models(preferred):
-    r = requests.get(f"{API}/models?type=image", headers=H, timeout=60)
-    have = {m["id"] for m in r.json().get("data", [])}
-    want = ([preferred] if preferred else []) + EDIT_MODELS
-    order = [m for m in dict.fromkeys(want) if m in have]
-    print("edit models available:", order)
-    if not order:
-        print("no edit models available"); sys.exit(1)
+    found = set()
+    for q in ({"type": "edit"}, {"type": "image"}, {}):
+        r = requests.get(f"{API}/models", headers=H, params=q, timeout=60)
+        if r.status_code != 200:
+            print("models", q, "->", r.status_code); continue
+        for m in r.json().get("data", []):
+            mid = m.get("id", "")
+            if mid.endswith("-edit"):
+                found.add(mid)
+    print("edit models found:", len(found))
+    if not found:
+        r = requests.get(f"{API}/models", headers=H, timeout=60)
+        ids = [m.get("id") for m in r.json().get("data", [])]
+        print("sample ids:", ids[:60])
+        print("count:", len(ids))
+        sys.exit(1)
+    want = ([preferred] if preferred else []) + EDIT_MODELS + sorted(found)
+    order = [m for m in dict.fromkeys(want) if m in found]
+    print("order:", order)
     return order
 
 def load_state():
