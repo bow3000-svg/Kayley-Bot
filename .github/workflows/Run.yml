@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "7 * * * *"
   workflow_dispatch:
+    inputs:
+      diag:
+        description: "send a diagnostic text instead"
+        default: "no"
 
 permissions:
   contents: write
@@ -16,7 +20,12 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install requests pillow
       - name: run
-        run: python bot.py ${{ github.event_name == 'workflow_dispatch' && '--once' || '' }}
+        run: |
+          FLAGS=""
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && FLAGS="--once"
+          [ "${{ github.event.inputs.diag }}" = "yes" ] && FLAGS="$FLAGS --diag"
+          echo "running with: $FLAGS"
+          python bot.py $FLAGS
         env:
           TZ: America/Los_Angeles
           VENICE_API_KEY: ${{ secrets.VENICE_API_KEY }}
