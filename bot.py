@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+import os, sys, json, random, base64, io, re
+from datetime import datetime, date
+import requests
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+API  = "https://api.venice.ai/api/v1"
+KEY  = os.environ["VENICE_API_KEY"]
+TG   = os.environ["TELEGRAM_BOT_TOKEN"]
+CHAT = os.environ["TELEGRAM_CHAT_ID"]
+STATE = os.path.join(ROOT, "state.json")
+H    = {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
+
+TEXT_MODEL  = os.environ.get("TEXT_MODEL", "venice-uncensored-1-2")
+IMAGE_MODEL = os.environ.get("IMAGE_MODEL", "chroma")
+FALLBACK    = os.environ.get("FALLBACK_MODEL", "venice-sd35")
+DAILY_TARGET = int(os.environ.get("DAILY_TARGET", 5))
+QUIET = (1, 7)
+PERSONA = open(os.path.join(ROOT, "persona.txt")).read()
+
+APPEARANCE = (
+    "24-year-old woman, platinum blonde hair, heavy tan, green eyes, "
+    "soft neutral expression, gold hoop earrings, thin gold chain, stacked bangles, "
+    "athletic build, narrow waist, wide hips, thick thighs, "
+    "full natural bust, D-cup, firm, hanging naturally with real weight"
+)
+GLASSES = "clear round glasses"
+
+SCENES = {
+    "morning": ["waking up, hair messy, sheets tangled", "first coffee, still in a tee",
+                "getting dressed, closet open", "brushing teeth, bathroom mirror",
+                "balcony, cigarette, cold out"],
+    "midday": ["dressing room, three hangers, undecided", "car, parked, coffee in the cupholder",
+               "gym locker room, post-workout flush", "Roscoe's booth, half-eaten fries",
+               "grocery aisle, too warm"],
+    "evening": ["cooking, stove on, wine poured", "just out of the shower, towel",
+                "getting ready to go out, mirror", "bar bathroom, low light",
+                "on the couch, blanket, film credits"],
+    "late": ["in bed, lamp on, one knee up", "climbing in, phone on the pillow",
+             "hallway mirror, last check before bed", "windowsill, city dark outside"],
+}
+
+def load_state():
+    try:
+        return json.load(open(STATE))
+    except Exception:
+        return {"sent": []}
+
+def save_state(s):
+    json.dump(s, open(STATE, "w"), indent=1)
+
+def hour_bucket(h):
+    if 5 <= h < 11:  return "morning"
+    if 11 <= h < 17: return "midday"
+    if 17 <= h < 22: return "evening"
+    return "late"
+
+def pick_scene(bucket):
+    recent = {e["scene"] for e in load_state()["sent"][-30:]}
+    pool = [s for s in SCENES[bucket] if s not in recent] or SCENES[bucket]
+    return random.choice(pool)
+
+def fired_today():
+    today = date.today().isoformat()
+    return sum(1 for e in load_state()["sent"] if e["ts"].startswith(today))
+
+def should_fire(now):
+    if QUIET[0] <= now.hour < QUIET[1]:
+        return False
+    left = DAILY_TARGET - fired_today()
+    if left <= 0:
+        return False
+    hours_left = max(1, 22 - now.hour) if now.hour < 22 else 1
+    return random.random() < (left / hours_left) * 1.15
+
+def ref_b64(path, maxpx=1024):
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((maxpx, maxpx))
+    buf = io.BytesIO(); im.save(buf, "JPEG", quality=88)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+def script(scene, bucket, glasses):
+    r = requests.post(f"{API}/chat/completions", headers=H, json={
+        "model": TEXT_MODEL, "temperature": 0.95,
+        "messages": [
+            {"role": "system", "content": PERSONA},
+            {"role": "user", "content":
+                f"It's {datetime.now():%H:%M} on a {datetime.now():%A}. "
+                f"Scene: {scene}. Glasses: {'on' if glasses else 'off'}. Write the JSON."}],
+    }, timeout=90)
+    r.raise_for_status()
+    txt = r.json()["choices"][0]["message"]["content"]
+    txt = re.sub(r"^```(?:json)?|```$", "", txt.strip(), flags=re.M).strip()
+    return json.loads(txt)
+
+def shoot(prompt, refs):
+    payload = {
+        "model": IMAGE_MODEL,
+        "prompt": f"{APPEARANCE}, {prompt}, shot on phone, candid, natural grain, "
+                  f"real skin texture, slight motion blur",
+        "negative_prompt": "studio lighting, airbrushed, plastic skin, extra fingers, "
+                           "duck lips, warped hands, text, watermark, "
+                           "bolt-on implants, spherical breasts, high-arched fake brows",
+        "aspect_ratio": "3:4", "safe_mode": False,
+        "seed": random.randint(100000, 999999),
+        "style_references": refs,
+    }
+    r = requests.post(f"{API}/image/generate", headers=H, json=payload, timeout=240)
+    if r.status_code == 422:
+        err = r.json()
+        print("422:", err.get("error"), "retryable:", err.get("retryable"))
+        if not err.get("retryable", True):
+            return None
+        payload["model"] = FALLBACK
+        r = requests.post(f"{API}/image/generate", headers=H, json=payload, timeout=240)
+    if r.status_code != 200:
+        print("image fail:", r.status_code, r.text[:300]); return None
+    imgs = r.json().get("images") or []
+    return base64.b64decode(imgs[0]) if imgs else None
+
+def send(caption, jpg):
+    requests.post(f"https://api.telegram.org/bot{TG}/sendPhoto",
+                  data={"chat_id": CHAT, "caption": caption[:1024]},
+                  files={"photo": ("selfie.jpg", jpg, "image/jpeg")}, timeout=120)
+
+def main():
+    now = datetime.now()
+    force = "--once" in sys.argv
+    if not force and not should_fire(now):
+        print(now, "skip"); return
+
+    refs = []
+    for name in ("face.jpg", "body.jpg", "glasses.jpg", "smile.jpg"):
+        p = os.path.join(ROOT, "her", name)
+        if os.path.exists(p):
+            refs.append({"image": ref_b64(p), "strength": 0.62})
+    if not refs:
+        print("no references in her/"); return
+
+    bucket = hour_bucket(now.hour)
+    scene  = pick_scene(bucket)
+    glasses = random.random() < 0.5
+    try:
+        s = script(scene, bucket, glasses)
+    except Exception as e:
+        print("script fail:", e); return
+
+    full = f"{s['image_prompt']}, wearing {GLASSES}" if glasses else s["image_prompt"]
+    jpg = shoot(full, refs)
+    if not jpg:
+        return
+
+    try:
+        send(s["caption"], jpg)
+    except Exception as e:
+        print("telegram fail:", e); return
+
+    st = load_state()
+    st["sent"].append({"ts": now.isoformat(), "bucket": bucket, "scene": scene,
+                       "caption": s["caption"], "prompt": full})
+    save_state(st)
+    print(now, "sent:", scene, "|", s["caption"])
+
+if __name__ == "__main__":
+    main()
