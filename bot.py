@@ -23,7 +23,16 @@ APPEARANCE = (
     "athletic build, narrow waist, wide hips, thick thighs, "
     "full natural bust, D-cup, firm, hanging naturally with real weight"
 )
+APPEARANCE_SHORT = (
+    "24-year-old platinum blonde woman, heavy tan, green eyes, "
+    "athletic, narrow waist, wide hips, thick thighs"
+)
 GLASSES = "clear round glasses"
+
+NEG_FULL = ("studio lighting, airbrushed, plastic skin, extra fingers, duck lips, "
+            "warped hands, text, watermark, bolt-on implants, spherical breasts, "
+            "high-arched fake brows")
+NEG_SHORT = "studio lighting, plastic skin, extra fingers, warped hands, text, watermark"
 
 SCENES = {
     "morning": ["waking up, hair messy, sheets tangled", "first coffee, still in a tee",
@@ -51,10 +60,10 @@ def pick_models(preferred):
     if not ok:
         print("NO model supports style references"); sys.exit(1)
     ids = [i for i, _ in ok]
-    chosen = preferred if preferred in ids else ids[0]
-    limit = dict(ok).get(chosen, 1)
-    fallback = next((i for i in ids if i != chosen), chosen)
-    return chosen, fallback, limit
+    if preferred in ids:
+        ids.remove(preferred); ids.insert(0, preferred)
+    limit = min(l for _, l in ok)
+    return ids, limit
 
 def load_state():
     try:
@@ -109,30 +118,34 @@ def script(scene, bucket, glasses):
     txt = re.sub(r"^```(?:json)?|```$", "", txt.strip(), flags=re.M).strip()
     return json.loads(txt)
 
-def shoot(prompt, refs, model, fallback):
-    payload = {
-        "model": model,
-        "prompt": f"{APPEARANCE}, {prompt}, shot on phone, candid, natural grain, "
-                  f"real skin texture, slight motion blur",
-        "negative_prompt": "studio lighting, airbrushed, plastic skin, extra fingers, "
-                           "duck lips, warped hands, text, watermark, "
-                           "bolt-on implants, spherical breasts, high-arched fake brows",
-        "aspect_ratio": "3:4", "safe_mode": False,
-        "seed": random.randint(100000, 999999),
-        "style_references": refs,
-    }
-    r = requests.post(f"{API}/image/generate", headers=H, json=payload, timeout=240)
-    if r.status_code == 422:
-        err = r.json()
-        print("422:", err.get("error"), "retryable:", err.get("retryable"))
-        if not err.get("retryable", True):
-            return None
-        payload["model"] = fallback
-        r = requests.post(f"{API}/image/generate", headers=H, json=payload, timeout=240)
-    if r.status_code != 200:
-        print("image fail:", r.status_code, r.text[:300]); return None
-    imgs = r.json().get("images") or []
-    return base64.b64decode(imgs[0]) if imgs else None
+def shoot(prompt, refs, models):
+    for model in models:
+        for short in (False, True):
+            look = APPEARANCE_SHORT if short else APPEARANCE
+            tail = "shot on phone, candid" if short else (
+                "shot on phone, candid, natural grain, real skin texture, slight motion blur")
+            payload = {
+                "model": model,
+                "prompt": f"{look}, {prompt}, {tail}",
+                "negative_prompt": NEG_SHORT if short else NEG_FULL,
+                "aspect_ratio": "3:4", "safe_mode": False,
+                "seed": random.randint(100000, 999999),
+                "style_references": refs,
+            }
+            r = requests.post(f"{API}/image/generate", headers=H, json=payload, timeout=240)
+            if r.status_code == 200:
+                imgs = r.json().get("images") or []
+                if imgs:
+                    print("ok:", model, "short:", short)
+                    return base64.b64decode(imgs[0])
+                print("empty:", model); continue
+            msg = ""
+            try:
+                msg = r.json().get("error", "")
+            except Exception:
+                msg = r.text[:120]
+            print(f"fail {model} short={short}: {r.status_code} {msg[:120]}")
+    return None
 
 def send(caption, jpg):
     requests.post(f"https://api.telegram.org/bot{TG}/sendPhoto",
@@ -155,8 +168,8 @@ def main():
     if not force and not should_fire(now):
         print(now, "skip — left today:", DAILY_TARGET - fired_today()); sys.exit(0)
 
-    model, fallback, limit = pick_models(os.environ.get("IMAGE_MODEL", ""))
-    print("model:", model, "refs cap:", limit)
+    models, limit = pick_models(os.environ.get("IMAGE_MODEL", ""))
+    print("order:", models, "refs cap:", limit)
 
     refs = []
     for name in ("face.jpg", "body.jpg", "glasses.jpg", "smile.jpg")[:limit]:
@@ -177,9 +190,9 @@ def main():
     print("script ok:", s.get("caption"))
 
     full = f"{s['image_prompt']}, wearing {GLASSES}" if glasses else s["image_prompt"]
-    jpg = shoot(full, refs, model, fallback)
+    jpg = shoot(full, refs, models)
     if not jpg:
-        sys.exit(1)
+        print("ALL MODELS FAILED"); sys.exit(1)
 
     try:
         send(s["caption"], jpg)
