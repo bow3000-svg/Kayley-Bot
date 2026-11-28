@@ -20,13 +20,13 @@ QUIET = (1, 7)
 PERSONA = open(os.path.join(ROOT, "persona.txt")).read()
 
 APPEARANCE = (
-    "24-year-old woman, platinum blonde hair, heavy tan, green eyes, "
-    "soft neutral expression, gold hoop earrings, thin gold chain, stacked bangles, "
-    "athletic, narrow waist, wide hips, thick thighs, full natural bust"
+    "22-year-old woman, long straight platinum blonde hair with darker roots, heavy tan, green eyes, "
+    "flirty expression, gold hoop earrings, thin gold chain, stacked bangles, "
+    "slim, narrow waist, wide hips, thick thighs, full natural bust"
 )
 APPEARANCE_SHORT = (
-    "24-year-old platinum blonde woman, heavy tan, green eyes, "
-    "athletic, narrow waist, wide hips, thick thighs"
+    "22-year-old platinum blonde woman, heavy tan, green eyes, "
+    "slim, narrow waist, wide hips, thick thighs, full bust"
 )
 GLASSES = "clear round glasses"
 
