@@ -41,6 +41,13 @@
    "scene": "grocery aisle, too warm",
    "caption": "grocery run at noon, struggling with the heat.",
    "prompt": "standing in a grocery aisle, holding a cart, wearing sunglasses, oversized black rectangle, hair in a messy updo, off-the-shoulder top, high-waisted jean shorts, wedges, squinting, illuminating streetlight overhead, warm sunlight, flushed., wearing clear round glasses"
+  },
+  {
+   "ts": "2026-11-28T13:10:19.533852",
+   "bucket": "midday",
+   "scene": "dressing room, three hangers, undecided",
+   "caption": "trying to decide what to wear tonight.",
+   "prompt": "Three hangers in the dressing room with outfits, glasses on., wearing clear round glasses"
   }
  ]
 }
