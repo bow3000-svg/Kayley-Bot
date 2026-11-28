@@ -37,7 +37,7 @@ NEG_FULL = ("studio lighting, airbrushed, plastic skin, beauty filter, extra fin
 NEG_SHORT = ("plastic skin, extra fingers, warped hands, text, watermark, "
              "HDR, hazy bloom, golden glow, wide-angle distortion")
 
-CAMERA = ("iPhone 14 Pro, 26mm lens, f/1.8, ambient light only, 1/60s, "
+CAMERA = ("iPhone 18 Pro, 26mm lens, f/1.8, ambient light only, 1/60s, "
           "slight under-exposure, visible pores, fine skin texture, unretouched")
 
 LIGHTS = {
