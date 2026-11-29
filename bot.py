@@ -20,7 +20,8 @@ QUIET = (1, 7)
 PERSONA = open(os.path.join(ROOT, "persona.txt")).read()
 
 LOOK = ("platinum blonde, heavy tan, athletic, narrow waist, wide hips, "
-        "thick thighs, full and large natural bust")
+        "thick thighs, full natural bust")
+GLASSES = "clear round glasses"
 
 EDIT_MODELS = ["seedream-v5-5-edit", "qwen-edit-uncensored", "seedream-v4-edit",
                "firered-image-edit", "flux-3-image-edit", "grok-imagine-image-2-0-edit",
@@ -40,24 +41,25 @@ SCENES = {
              "hallway mirror, last check before bed", "windowsill, city dark outside"],
 }
 
-OUTFITS = {
-    "morning": ["oversized tee and nothing else", "tiny shorts and a bralette",
-                "a towel, just out of the shower"],
-    "midday": ["sports bra and tight leggings", "crop top and denim cutoffs",
-               "bikini top and tight shorts"],
-    "evening": ["slip dress", "bralette and a short skirt", "a bikini"],
-    "late": ["oversized tee and nothing else", "lingerie", "just a sheet"],
-}
-REVEAL = ["fitted and showing cleavage, midriff bare",
-          "very little on, lots of skin, visible collarbones and stomach",
-          "barely dressed, thigh and hip showing"]
-
 LIGHTS = {
     "morning": ["hard window light from the left", "dim room, one bare bulb"],
     "midday": ["flat fluorescent overhead", "harsh noon sun, deep shadows"],
     "evening": ["warm lamp behind her, room otherwise dark", "single overhead kitchen light"],
     "late": ["bedside lamp only, most of the room black", "phone screen lighting her face"],
 }
+
+OUTFITS = {
+    "morning": ["an oversized tee and nothing else", "tiny shorts and a bralette",
+                "a towel, just out of the shower"],
+    "midday": ["a sports bra and leggings", "a crop top and denim cutoffs",
+               "a bikini top and shorts"],
+    "evening": ["a slip dress with no bra", "a bralette and a short skirt", "a bikini"],
+    "late": ["an oversized tee and nothing else", "lingerie", "just a sheet"],
+}
+
+REVEAL = ["fitted, showing cleavage, midriff bare",
+          "very little on, lots of skin, collarbones and stomach visible",
+          "barely dressed, thigh and hip showing"]
 
 def verify_bot():
     print("token len:", len(TG), "prefix:", TG[:12])
@@ -184,7 +186,7 @@ def main():
     if not force and not should_fire(now):
         print(now, "skip — left today:", DAILY_TARGET - fired_today()); sys.exit(0)
 
-  models = pick_edit_models(os.environ.get("EDIT_MODEL", ""))
+    models = pick_edit_models(os.environ.get("EDIT_MODEL", ""))
 
     base = os.path.join(ROOT, "her", "body.jpg")
     if not os.path.exists(base):
@@ -205,11 +207,6 @@ def main():
 
     full = f"{s['image_prompt']}, wearing {GLASSES}" if glasses else s["image_prompt"]
     jpg = shoot(full, ref_b64(base), models, random.choice(LIGHTS[bucket]),
-                random.choice(OUTFITS[bucket]), random.choice(REVEAL))
-    if not jpg:
-        print("ALL EDIT MODELS FAILED"); sys.exit(1)
-
-   jpg = shoot(full, ref_b64(base), models, random.choice(LIGHTS[bucket]),
                 random.choice(OUTFITS[bucket]), random.choice(REVEAL))
     if not jpg:
         print("ALL EDIT MODELS FAILED"); sys.exit(1)
