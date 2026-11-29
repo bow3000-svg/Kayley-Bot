@@ -111,6 +111,13 @@
    "scene": "grocery aisle, too warm",
    "caption": "picking up the groceries...",
    "prompt": "mirror selfie, worn black rectangle glasses, hair in a high ponytail, holding a basket, aisle in the background, sunny and bright lighting, wearing clear round glasses"
+  },
+  {
+   "ts": "2026-11-29T12:32:34.395909",
+   "bucket": "midday",
+   "scene": "gym locker room, post-workout flush",
+   "caption": "post-workout glow at the gym, ready to tackle the day \ud83d\udcaa\u2728",
+   "prompt": "glasses on, flush-faced in gym locker room, front-facing full-body mirror selfie with gym bag on counter, dim lighting, fuzzy overhead glow, wearing clear round glasses"
   }
  ]
 }
