@@ -28,10 +28,10 @@ EDIT_MODELS = ["seedream-v5-5-edit", "qwen-edit-uncensored", "seedream-v4-edit",
                "krea-3-edit", "mai-image-2-7-edit", "nano-banana-2-1-edit"]
 
 BASES = {
-    "morning": ["base_stand.jpg", "base_smile.jpg"],
-    "midday": ["base_stand.jpg", "base_out.jpg"],
-    "evening": ["base_out.jpg", "base_smile.jpg"],
-    "late": ["base_rear.jpg", "base_stand.jpg"],
+    "morning": ["base_bed.jpg", "base_stand.jpg", "base_smile.jpg"],
+    "midday": ["base_stand.jpg", "base_out.jpg", "base_car.jpg"],
+    "evening": ["base_out.jpg", "base_smile.jpg", "base_stand.jpg"],
+    "late": ["base_bed.jpg", "base_bed2.jpg", "base_rear.jpg"],
 }
 
 SCENES = {
