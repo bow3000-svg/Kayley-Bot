@@ -19,19 +19,17 @@ DAILY_TARGET = int(os.environ.get("DAILY_TARGET", 5))
 QUIET = (1, 7)
 PERSONA = open(os.path.join(ROOT, "persona.txt")).read()
 
-LOOK = ("platinum blonde, heavy tan, athletic, narrow waist, wide hips, "
-        "thick thighs, full natural bust")
+LOOK = ("platinum blonde, heavy tan, long oval face, narrow jaw, medium not-full lips, "
+        "athletic, narrow waist, wide hips, thick thighs, full natural bust")
 GLASSES = "clear round glasses"
 
-EDIT_MODELS = ["seedream-v5-5-edit", "qwen-edit-uncensored", "seedream-v4-edit",
-               "firered-image-edit", "flux-3-image-edit", "grok-imagine-image-2-0-edit",
-               "krea-3-edit", "mai-image-2-7-edit", "nano-banana-2-1-edit"]
+EDIT_MODEL: seedream-v5-5-edit 
 
 BASES = {
-    "morning": ["base_bed.jpg", "base_stand.jpg", "base_smile.jpg"],
+    "morning": ["base_lingerie.jpg", "base_bed.jpg", "base_stand.jpg"],
     "midday": ["base_stand.jpg", "base_out.jpg", "base_car.jpg"],
-    "evening": ["base_out.jpg", "base_smile.jpg", "base_stand.jpg"],
-    "late": ["base_bed.jpg", "base_bed2.jpg", "base_rear.jpg"],
+    "evening": ["base_lingerie.jpg", "base_out.jpg", "base_smile.jpg"],
+    "late": ["base_lingerie.jpg", "base_rear.jpg", "base_bed2.jpg"],
 }
 
 SCENES = {
@@ -64,9 +62,9 @@ OUTFITS = {
     "late": ["an oversized tee and nothing else", "lingerie", "just a sheet"],
 }
 
-REVEAL = ["fitted, showing cleavage, midriff bare",
-          "very little on, lots of skin, collarbones and stomach visible",
-          "barely dressed, thigh and hip showing"]
+REVEAL = ["fitted and low-cut, cleavage showing, midriff bare",
+          "very little on, lots of skin, collarbones, stomach and thigh visible",
+          "barely dressed, bra or bikini only, hip and thigh showing, soft and suggestive"]
 
 def verify_bot():
     print("token len:", len(TG), "prefix:", TG[:12])
@@ -152,6 +150,9 @@ def shoot(scene_prompt, base_b64, models, light, outfit, reveal):
                 f"Five fingers, correct anatomy. "
                 f"Candid phone-camera look, ambient light, visible pores and skin texture, "
                 f"unretouched."
+                f"The same woman as the base photo. Her face must match the base exactly: "
+                f"long oval face, narrow jaw, medium not-full lips, green eyes. "
+                f"Same body, same skin tone. "
             ),
             "aspect_ratio": "3:4",
             "safe_mode": False,
