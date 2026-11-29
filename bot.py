@@ -20,8 +20,7 @@ QUIET = (1, 7)
 PERSONA = open(os.path.join(ROOT, "persona.txt")).read()
 
 LOOK = ("platinum blonde, heavy tan, athletic, narrow waist, wide hips, "
-        "thick thighs, full natural bust")
-GLASSES = "clear round glasses"
+        "thick thighs, full and large natural bust")
 
 EDIT_MODELS = ["seedream-v5-5-edit", "qwen-edit-uncensored", "seedream-v4-edit",
                "firered-image-edit", "flux-3-image-edit", "grok-imagine-image-2-0-edit",
@@ -39,6 +38,19 @@ SCENES = {
                 "on the couch, blanket, film credits"],
     "late": ["in bed, lamp on, one knee up", "climbing in, phone on the pillow",
              "hallway mirror, last check before bed", "windowsill, city dark outside"],
+}
+
+OUTFITS = {
+    "morning": ["oversized tee and nothing else", "tiny shorts and a bralette",
+                "a towel, just out of the shower"],
+    "midday": ["sports bra and tight leggings", "crop top and denim cutoffs",
+               "bikini top and tight shorts"],
+    "evening": ["slip dress", "bralette and a short skirt", "a bikini"],
+    "late": ["oversized tee and nothing else", "lingerie", "just a sheet"],
+}
+REVEAL = ["fitted and showing cleavage, midriff bare",
+          "very little on, lots of skin, visible collarbones and stomach",
+          "barely dressed, thigh and hip showing"]
 }
 
 LIGHTS = {
@@ -115,7 +127,7 @@ def script(scene, bucket, glasses):
     txt = re.sub(r"^```(?:json)?|```$", "", txt.strip(), flags=re.M).strip()
     return json.loads(txt)
 
-def shoot(scene_prompt, base_b64, models, light):
+def shoot(scene_prompt, base_b64, models, light, outfit, reveal):
     for model in models:
         payload = {
             "model": model,
@@ -123,9 +135,12 @@ def shoot(scene_prompt, base_b64, models, light):
             "prompt": (
                 f"The same woman, identical face, same body and skin tone. "
                 f"New photo: {scene_prompt}. {light}. "
-                f"Outfit and pose changed to suit the scene. Keep her {LOOK}. "
-                f"Candid phone-camera look, ambient light only, visible pores and skin texture, "
-                f"slight motion blur, not retouched."
+                f"Wearing {outfit}. {reveal}. "
+                f"One hand holds the phone, the other arm relaxed at her side. "
+                f"A single phone only, no duplicate hands or arms. If a mirror, "
+                f"the reflection matches her exactly. Five fingers, correct anatomy. "
+                f"Candid phone-camera look, ambient light, visible pores and skin texture, "
+                f"unretouched."
             ),
             "aspect_ratio": "3:4",
             "safe_mode": False,
@@ -172,13 +187,12 @@ def main():
 
     models = pick_edit_models(os.environ.get("EDIT_MODEL", ""))
 
-    face = os.path.join(ROOT, "her", "face.jpg")
+face = os.path.join(ROOT, "her", "body.jpg")
     if not os.path.exists(face):
-        print("missing her/face.jpg"); sys.exit(1)
+        print("missing her/body.jpg"); sys.exit(1)
     others = [p for p in (os.path.join(ROOT, "her", n)
-              for n in ("body.jpg", "glasses.jpg", "smile.jpg")) if os.path.exists(p)]
+              for n in ("face.jpg",)) if os.path.exists(p)]
     base = random.choice(others) if others and random.random() < 0.25 else face
-    print("base:", os.path.basename(base))
 
     bucket = hour_bucket(now.hour)
     scene  = pick_scene(bucket)
@@ -190,7 +204,8 @@ def main():
     print("script ok:", s.get("caption"))
 
     full = f"{s['image_prompt']}, wearing {GLASSES}" if glasses else s["image_prompt"]
-    jpg = shoot(full, ref_b64(base), models, random.choice(LIGHTS[bucket]))
+   jpg = shoot(full, ref_b64(base), models, random.choice(LIGHTS[bucket]),
+                random.choice(OUTFITS[bucket]), random.choice(REVEAL))
     if not jpg:
         print("ALL EDIT MODELS FAILED"); sys.exit(1)
 
