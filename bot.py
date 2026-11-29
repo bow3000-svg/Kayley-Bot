@@ -51,7 +51,6 @@ OUTFITS = {
 REVEAL = ["fitted and showing cleavage, midriff bare",
           "very little on, lots of skin, visible collarbones and stomach",
           "barely dressed, thigh and hip showing"]
-}
 
 LIGHTS = {
     "morning": ["hard window light from the left", "dim room, one bare bulb"],
