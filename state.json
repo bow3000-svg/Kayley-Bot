@@ -181,6 +181,13 @@
    "scene": "reading in the park, book open",
    "caption": "I hope you enjoy this book as much as I'm enjoying it. The sun's so warm, and the words so good. Come keep me company?",
    "prompt": "Reading in the park on a sunny afternoon. Venice with long blonde hair in a messy updo, wearing glasses. Book open on lap. Warm, inviting smile. Over-the-shoulder framing with a partial view of greenery in the background., wearing clear round glasses"
+  },
+  {
+   "ts": "2026-11-29T13:53:37.676460",
+   "bucket": "midday",
+   "scene": "just back from a run, hands on knees",
+   "caption": "I need a cool shower and your hands everywhere.",
+   "prompt": "Venice, long blonde hair in a high ponytail, wearing a sporty workout outfit, hands on knees, looking up with a playful, flirty expression, with rectangular black-framed glasses, slightly sweaty, in a sunny bedroom, facing the window., wearing clear round glasses"
   }
  ]
 }
