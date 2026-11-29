@@ -76,6 +76,13 @@
    "scene": "car, parked, coffee in the cupholder",
    "caption": "morning coffee on a lazy sunday",
    "prompt": "In the car, Venice is seated with her legs crossed, arms resting on the steering wheel, wearing sunglasses and a casual outfit. Coffee in the cupholder, daylit, arm's length front camera., wearing clear round glasses"
+  },
+  {
+   "ts": "2026-11-29T11:48:42.257329",
+   "bucket": "midday",
+   "scene": "car, parked, coffee in the cupholder",
+   "caption": "Sunday morning vibes. windows cracked, music playing, the world at my fingertips.",
+   "prompt": "under the sun, arm's length front camera, full face, small smile, coffee in cupholder, leather jacket, gray tank top, large sunglasses on the dash, slight edge of dashboard in frame."
   }
  ]
 }
