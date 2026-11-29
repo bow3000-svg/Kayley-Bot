@@ -23,7 +23,7 @@ LOOK = ("platinum blonde, heavy tan, long oval face, narrow jaw, medium not-full
         "athletic, narrow waist, wide hips, thick thighs, full natural bust")
 GLASSES = "clear round glasses"
 
-EDIT_MODEL: seedream-v5-5-edit 
+EDIT_MODEL = "seedream-v5-5-edit"
 
 BASES = {
     "morning": ["base_lingerie.jpg", "base_bed.jpg", "base_stand.jpg"],
@@ -197,7 +197,7 @@ def main():
     if not force and not should_fire(now):
         print(now, "skip — left today:", DAILY_TARGET - fired_today()); sys.exit(0)
 
-    models = pick_edit_models(os.environ.get("EDIT_MODEL", ""))
+    models = pick_edit_models(os.environ.get("EDIT_MODEL") or EDIT_MODEL)
 
     bucket = hour_bucket(now.hour)
     pool = [n for n in BASES[bucket] if os.path.exists(os.path.join(ROOT, "her", n))]
