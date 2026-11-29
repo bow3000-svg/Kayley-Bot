@@ -125,6 +125,13 @@
    "scene": "grocery aisle, too warm",
    "caption": "the look you get when you're trying to find the perfect avocado",
    "prompt": "framed mid-distance in a grocery aisle, glasses perched on the nose, feeling the produce for ripeness, slight crease of concentration, warm aisle light, basket filled with groceries, ponytail swaying as she turns towards a distant sign for avocados., wearing clear round glasses"
+  },
+  {
+   "ts": "2026-11-29T13:24:05.587035",
+   "bucket": "midday",
+   "scene": "car, parked, coffee in the cupholder",
+   "caption": "When we stop for coffee, I want you to hold my hand while you sip your drink with me.",
+   "prompt": "Front camera, arm's length, sitting in the driver's seat of a VW Jetta, wearing sunglasses, holding a coffee cup in the cupholder, hair in a high ponytail, a bistro set behind, sunlight filtering through the windows, an echo of a diner bittersweet., wearing clear round glasses"
   }
  ]
 }
