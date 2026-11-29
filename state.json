@@ -132,6 +132,13 @@
    "scene": "car, parked, coffee in the cupholder",
    "caption": "When we stop for coffee, I want you to hold my hand while you sip your drink with me.",
    "prompt": "Front camera, arm's length, sitting in the driver's seat of a VW Jetta, wearing sunglasses, holding a coffee cup in the cupholder, hair in a high ponytail, a bistro set behind, sunlight filtering through the windows, an echo of a diner bittersweet., wearing clear round glasses"
+  },
+  {
+   "ts": "2026-11-29T13:25:09.234778",
+   "bucket": "midday",
+   "scene": "Roscoe's booth, half-eaten fries",
+   "caption": "Join me for these fries, or be my dessert after?",
+   "prompt": "Miriam, wearing a cropped white tee and high-waisted jeans, leans on her elbow in the booth. Her glasses are on, and she smells the fries. The sunlight is warm and low from the windows, casting a glow over the table. The diner is quiet, with lit neon signs and dimwitted TVs in the background., wearing clear round glasses"
   }
  ]
 }
