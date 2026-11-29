@@ -24,6 +24,9 @@ LOOK = ("platinum blonde, heavy tan, long oval face, narrow jaw, medium not-full
 GLASSES = "clear round glasses"
 
 EDIT_MODEL = "seedream-v5-5-edit"
+EDIT_MODELS = ["seedream-v5-5-edit", "qwen-edit-uncensored", "seedream-v4-edit",
+               "firered-image-edit", "flux-3-image-edit", "grok-imagine-image-2-0-edit",
+               "krea-3-edit", "mai-image-2-7-edit", "nano-banana-2-1-edit"]
 
 BASES = {
     "morning": ["base_lingerie.jpg", "base_bed.jpg", "base_stand.jpg"],
@@ -139,10 +142,13 @@ def shoot(scene_prompt, base_b64, models, light, outfit, reveal):
             "model": model,
             "image": base_b64,
             "prompt": (
-                f"The same woman, identical face, same body and skin tone. "
+                f"The same woman as the base photo. Her face must match the base exactly: "
+                f"long oval face, narrow jaw, medium not-full lips, green eyes. "
+                f"Same body, same skin tone. "
                 f"New photo: {scene_prompt}. {light}. "
                 f"Wearing {outfit}. {reveal}. "
-                f"One hand holds the phone, the other arm relaxed at her side. "
+                f"She is posing for him and knows it, flirty, playing to the camera. "
+                f"The phone is in one hand and nothing else is in that hand. "
                 f"A single phone only, no duplicate hands or arms. "
                 f"One person only in frame, no second person, no foreground head or shoulder. "
                 f"No mirror unless the scene calls for one; if there is one, the reflection "
@@ -150,9 +156,6 @@ def shoot(scene_prompt, base_b64, models, light, outfit, reveal):
                 f"Five fingers, correct anatomy. "
                 f"Candid phone-camera look, ambient light, visible pores and skin texture, "
                 f"unretouched."
-                f"The same woman as the base photo. Her face must match the base exactly: "
-                f"long oval face, narrow jaw, medium not-full lips, green eyes. "
-                f"Same body, same skin tone. "
             ),
             "aspect_ratio": "3:4",
             "safe_mode": False,
@@ -202,7 +205,11 @@ def main():
     bucket = hour_bucket(now.hour)
     pool = [n for n in BASES[bucket] if os.path.exists(os.path.join(ROOT, "her", n))]
     if not pool:
-        print("no base images for", bucket); sys.exit(1)
+        pool = sorted(n for n in os.listdir(os.path.join(ROOT, "her"))
+                      if n.startswith("base_"))
+        print("fallback pool:", pool)
+    if not pool:
+        print("no base images at all"); sys.exit(1)
     base = os.path.join(ROOT, "her", random.choice(pool))
     print("base:", os.path.basename(base))
 
