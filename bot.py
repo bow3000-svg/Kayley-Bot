@@ -23,7 +23,7 @@ LOOK = ("platinum blonde, heavy tan, long oval face, narrow jaw, medium not-full
         "athletic, narrow waist, wide hips, thick thighs, full natural bust")
 GLASSES = "clear round glasses"
 
-EDIT_MODEL = "seedream-v5-5-edit"
+EDIT_MODEL = "grok-imagine-image-2-0-edit"
 EDIT_MODELS = ["seedream-v5-5-edit", "qwen-edit-uncensored", "seedream-v4-edit",
                "firered-image-edit", "flux-3-image-edit", "grok-imagine-image-2-0-edit",
                "krea-3-edit", "mai-image-2-7-edit", "nano-banana-2-1-edit"]
@@ -163,21 +163,22 @@ def shoot(scene_prompt, base_b64, models, light, outfit, reveal):
             "model": model,
             "image": base_b64,
             "prompt": (
-                f"The same woman as the base photo. Her face must match the base exactly: "
-                f"long oval face, narrow jaw, medium not-full lips, green eyes. "
-                f"Same body, same skin tone. "
-                f"Her clothing is completely different from the base photo. "
-                f"Wearing {outfit}. {reveal}. "
+                "prompt": (
+                f"The same woman as the base photo. Do not change her facial structure. "
+                f"Her face must match exactly: long oval face, narrow jaw, medium not-full lips, "
+                f"green eyes. Same body, same skin tone. "
+                f"Her clothing is completely different from the base photo: {outfit}. "
+                f"One top and one bottom only, simple and clean. {reveal}. "
                 f"New photo: {scene_prompt}. {light}. "
                 f"She is posing for him and knows it, flirty, playing to the camera. "
                 f"The phone is in one hand and nothing else is in that hand. "
                 f"A single phone only, no duplicate hands or arms. "
-                f"One person only in frame, no second person, no foreground head or shoulder. "
+                f"One person only. No out-of-focus shoulder, arm or head in the foreground. "
                 f"No mirror unless the scene calls for one; if there is one, the reflection "
                 f"shows a different angle, never a duplicate of the pose. "
                 f"Five fingers, correct anatomy. "
                 f"Candid phone-camera look, ambient light, visible pores and skin texture, "
-                f"unretouched."
+                f"unretouched. Her face again: long oval, narrow jaw, medium lips."
             ),
             "aspect_ratio": "3:4",
             "safe_mode": False,
