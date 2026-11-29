@@ -27,6 +27,13 @@ EDIT_MODELS = ["seedream-v5-5-edit", "qwen-edit-uncensored", "seedream-v4-edit",
                "firered-image-edit", "flux-3-image-edit", "grok-imagine-image-2-0-edit",
                "krea-3-edit", "mai-image-2-7-edit", "nano-banana-2-1-edit"]
 
+BASES = {
+    "morning": ["base_stand.jpg", "base_smile.jpg"],
+    "midday": ["base_stand.jpg", "base_out.jpg"],
+    "evening": ["base_out.jpg", "base_smile.jpg"],
+    "late": ["base_rear.jpg", "base_stand.jpg"],
+}
+
 SCENES = {
     "morning": ["waking up, hair messy, sheets tangled", "first coffee, still in a tee",
                 "getting dressed, closet open", "brushing teeth, bathroom mirror",
@@ -138,8 +145,11 @@ def shoot(scene_prompt, base_b64, models, light, outfit, reveal):
                 f"New photo: {scene_prompt}. {light}. "
                 f"Wearing {outfit}. {reveal}. "
                 f"One hand holds the phone, the other arm relaxed at her side. "
-                f"A single phone only, no duplicate hands or arms. If a mirror, "
-                f"the reflection matches her exactly. Five fingers, correct anatomy. "
+                f"A single phone only, no duplicate hands or arms. "
+                f"One person only in frame, no second person, no foreground head or shoulder. "
+                f"No mirror unless the scene calls for one; if there is one, the reflection "
+                f"shows a different angle, never a duplicate of the pose. "
+                f"Five fingers, correct anatomy. "
                 f"Candid phone-camera look, ambient light, visible pores and skin texture, "
                 f"unretouched."
             ),
@@ -188,15 +198,13 @@ def main():
 
     models = pick_edit_models(os.environ.get("EDIT_MODEL", ""))
 
-    base = os.path.join(ROOT, "her", "body.jpg")
-    if not os.path.exists(base):
-        print("missing her/body.jpg"); sys.exit(1)
-    face_alt = os.path.join(ROOT, "her", "face.jpg")
-    if os.path.exists(face_alt) and random.random() < 0.25:
-        base = face_alt
+    bucket = hour_bucket(now.hour)
+    pool = [n for n in BASES[bucket] if os.path.exists(os.path.join(ROOT, "her", n))]
+    if not pool:
+        print("no base images for", bucket); sys.exit(1)
+    base = os.path.join(ROOT, "her", random.choice(pool))
     print("base:", os.path.basename(base))
 
-    bucket = hour_bucket(now.hour)
     scene  = pick_scene(bucket)
     glasses = random.random() < 0.5
     try:
