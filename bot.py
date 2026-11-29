@@ -184,14 +184,15 @@ def main():
     if not force and not should_fire(now):
         print(now, "skip — left today:", DAILY_TARGET - fired_today()); sys.exit(0)
 
-    models = pick_edit_models(os.environ.get("EDIT_MODEL", ""))
+  models = pick_edit_models(os.environ.get("EDIT_MODEL", ""))
 
-face = os.path.join(ROOT, "her", "body.jpg")
-    if not os.path.exists(face):
+    base = os.path.join(ROOT, "her", "body.jpg")
+    if not os.path.exists(base):
         print("missing her/body.jpg"); sys.exit(1)
-    others = [p for p in (os.path.join(ROOT, "her", n)
-              for n in ("face.jpg",)) if os.path.exists(p)]
-    base = random.choice(others) if others and random.random() < 0.25 else face
+    face_alt = os.path.join(ROOT, "her", "face.jpg")
+    if os.path.exists(face_alt) and random.random() < 0.25:
+        base = face_alt
+    print("base:", os.path.basename(base))
 
     bucket = hour_bucket(now.hour)
     scene  = pick_scene(bucket)
@@ -203,6 +204,11 @@ face = os.path.join(ROOT, "her", "body.jpg")
     print("script ok:", s.get("caption"))
 
     full = f"{s['image_prompt']}, wearing {GLASSES}" if glasses else s["image_prompt"]
+    jpg = shoot(full, ref_b64(base), models, random.choice(LIGHTS[bucket]),
+                random.choice(OUTFITS[bucket]), random.choice(REVEAL))
+    if not jpg:
+        print("ALL EDIT MODELS FAILED"); sys.exit(1)
+
    jpg = shoot(full, ref_b64(base), models, random.choice(LIGHTS[bucket]),
                 random.choice(OUTFITS[bucket]), random.choice(REVEAL))
     if not jpg:
