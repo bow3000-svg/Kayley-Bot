@@ -30,7 +30,7 @@ EDIT_MODELS = ["seedream-v5-5-edit", "qwen-edit-uncensored", "seedream-v4-edit",
 
 BASES = {
     "morning": ["base_lingerie.jpg", "base_bed.jpg", "base_stand.jpg"],
-    "midday": ["base_stand.jpg", "base_out.jpg", "base_car.jpg"],
+    "midday": ["base_stand.jpg", "base_out.jpg", "base_car.jpg", "base_lingerie.jpg"],
     "evening": ["base_lingerie.jpg", "base_out.jpg", "base_smile.jpg"],
     "late": ["base_lingerie.jpg", "base_rear.jpg", "base_bed2.jpg"],
 }
@@ -38,15 +38,28 @@ BASES = {
 SCENES = {
     "morning": ["waking up, hair messy, sheets tangled", "first coffee, still in a tee",
                 "getting dressed, closet open", "brushing teeth, bathroom mirror",
-                "balcony, cigarette, cold out"],
+                "balcony, cigarette, cold out", "making the bed badly",
+                "cereal over the sink", "waiting for the kettle", "pulling on jeans",
+                "phone in bed, half awake", "sunrise through the blinds",
+                "toast in her mouth, running late"],
     "midday": ["dressing room, three hangers, undecided", "car, parked, coffee in the cupholder",
                "gym locker room, post-workout flush", "Roscoe's booth, half-eaten fries",
-               "grocery aisle, too warm"],
+               "grocery aisle, too warm", "thrift store racks, holding up a dress",
+               "trying on boots, sitting on the floor", "walking the block, sun out",
+               "just back from a run, hands on knees", "reading in the park, book open",
+               "folding laundry on the couch", "sandwich at the counter"],
     "evening": ["cooking, stove on, wine poured", "just out of the shower, towel",
                 "getting ready to go out, mirror", "bar bathroom, low light",
-                "on the couch, blanket, film credits"],
+                "on the couch, blanket, film credits", "stirring pasta, tasting it",
+                "porch, one drink, warm out", "doing her makeup, ring light",
+                "walking home, streetlights", "flopped on the bed, still dressed",
+                "takeout containers on the floor", "reading, curled sideways in a chair"],
     "late": ["in bed, lamp on, one knee up", "climbing in, phone on the pillow",
-             "hallway mirror, last check before bed", "windowsill, city dark outside"],
+             "hallway mirror, last check before bed", "windowsill, city dark outside",
+             "bed, laptop open and ignored", "sheet pulled up, one leg out",
+             "brushing her hair out", "kitchen, fridge light, midnight snack",
+             "scrolling, lying on her stomach", "candle lit, room dim",
+             "stretching on the floor", "just the lamp and her"],
 }
 
 LIGHTS = {
@@ -68,6 +81,7 @@ OUTFITS = {
 REVEAL = ["fitted and low-cut, cleavage showing, midriff bare",
           "very little on, lots of skin, collarbones, stomach and thigh visible",
           "barely dressed, bra or bikini only, hip and thigh showing, soft and suggestive"]
+REVEAL_W = [2, 3, 3]
 
 def verify_bot():
     print("token len:", len(TG), "prefix:", TG[:12])
@@ -99,9 +113,16 @@ def hour_bucket(h):
     return "late"
 
 def pick_scene(bucket):
-    recent = {e["scene"] for e in load_state()["sent"][-30:]}
-    pool = [s for s in SCENES[bucket] if s not in recent] or SCENES[bucket]
-    return random.choice(pool)
+    last = {}
+    for i, e in enumerate(load_state()["sent"]):
+        if e["bucket"] == bucket:
+            last[e["scene"]] = i
+    pool = SCENES[bucket]
+    unseen = [s for s in pool if s not in last]
+    if unseen:
+        return random.choice(unseen)
+    ranked = sorted(pool, key=lambda s: last.get(s, -1))
+    return random.choice(ranked[:max(2, len(ranked) // 3)])
 
 def fired_today():
     today = date.today().isoformat()
@@ -145,8 +166,9 @@ def shoot(scene_prompt, base_b64, models, light, outfit, reveal):
                 f"The same woman as the base photo. Her face must match the base exactly: "
                 f"long oval face, narrow jaw, medium not-full lips, green eyes. "
                 f"Same body, same skin tone. "
-                f"New photo: {scene_prompt}. {light}. "
+                f"Her clothing is completely different from the base photo. "
                 f"Wearing {outfit}. {reveal}. "
+                f"New photo: {scene_prompt}. {light}. "
                 f"She is posing for him and knows it, flirty, playing to the camera. "
                 f"The phone is in one hand and nothing else is in that hand. "
                 f"A single phone only, no duplicate hands or arms. "
@@ -223,7 +245,7 @@ def main():
 
     full = f"{s['image_prompt']}, wearing {GLASSES}" if glasses else s["image_prompt"]
     jpg = shoot(full, ref_b64(base), models, random.choice(LIGHTS[bucket]),
-                random.choice(OUTFITS[bucket]), random.choice(REVEAL))
+                random.choice(OUTFITS[bucket]), random.choices(REVEAL, REVEAL_W)[0])
     if not jpg:
         print("ALL EDIT MODELS FAILED"); sys.exit(1)
 
