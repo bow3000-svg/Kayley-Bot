@@ -163,7 +163,6 @@ def shoot(scene_prompt, base_b64, models, light, outfit, reveal):
             "model": model,
             "image": base_b64,
             "prompt": (
-                "prompt": (
                 f"The same woman as the base photo. Do not change her facial structure. "
                 f"Her face must match exactly: long oval face, narrow jaw, medium not-full lips, "
                 f"green eyes. Same body, same skin tone. "
@@ -183,7 +182,7 @@ def shoot(scene_prompt, base_b64, models, light, outfit, reveal):
             "aspect_ratio": "3:4",
             "safe_mode": False,
             "output_format": "jpeg",
-        )
+        }
         r = requests.post(f"{API}/image/edit", headers=H, json=payload, timeout=240)
         if r.status_code == 200 and r.content:
             print("ok:", model)
