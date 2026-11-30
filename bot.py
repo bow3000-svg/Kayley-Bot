@@ -183,7 +183,7 @@ def shoot(scene_prompt, base_b64, models, light, outfit, reveal):
             "aspect_ratio": "3:4",
             "safe_mode": False,
             "output_format": "jpeg",
-        }
+        
         r = requests.post(f"{API}/image/edit", headers=H, json=payload, timeout=240)
         if r.status_code == 200 and r.content:
             print("ok:", model)
