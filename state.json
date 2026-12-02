@@ -237,6 +237,13 @@
    "scene": "hallway mirror, last check before bed",
    "caption": "Ready for bed, hope you are too. Come and join.",
    "prompt": "over-shoulder mirror selfie, looking back, glasses on, silly sleepy smile, pajamas, dim light, phone in wallet belt, wearing clear round glasses"
+  },
+  {
+   "ts": "2026-12-01T20:20:47.040592",
+   "bucket": "evening",
+   "scene": "reading, curled sideways in a chair",
+   "caption": "Come join me under the covers, I'll have you up all night long.",
+   "prompt": "Over-shoulder shot, curled sideways in a chair, no glasses, book on lap, reading light on, dim room light, soft blanket wrapped around legs, feet bare, long hair loose over shoulder, pajamas: tank top and shorts."
   }
  ]
 }
